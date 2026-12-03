@@ -41,7 +41,8 @@ install -m 755 "${BUILD_DIR}/s53_sender.exe" "${exe}"
 }
 
 sha256sum "${exe}" > "${DIST_DIR}/SHA256SUMS"
-printf 'Compiler: %s\n' $("${CXX}" --version | head -n 1) > "${DIST_DIR}/BUILD-INFO.txt"
+compiler_version="$("${CXX}" --version | head -n 1)"
+printf 'Compiler: %s\n' "${compiler_version}" > "${DIST_DIR}/BUILD-INFO.txt"
 printf 'Target: x86_64-w64-mingw32\nC++ standard: C++23\n' >> "${DIST_DIR}/BUILD-INFO.txt"
 printf 'Built executable: %s\n' "${exe}"
 cat "${DIST_DIR}/SHA256SUMS"

@@ -6,8 +6,8 @@ if [[ $# -ne 1 ]]; then
     exit 2
 fi
 
-ROOT_DIR="$(cd -- "$(dirname -- "$@D@{BASH_SOURCE[0]}")/.." && pwd)"
-DIST_DIR="${DIST_DIR:-${ROOT_DIR}/dist}"
+ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+DIST_DIR="${DIST_DIR:-$ROOT_DIR/dist}"
 TAG="$1"
 
 if ! command -v gh >/dev/null 2>&1; then
