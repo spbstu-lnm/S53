@@ -10,24 +10,29 @@ add_library(s53_protocol
     common/protocol.cpp
 )
 
-target_include_directories(s53_protocol
-    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+target_include_directories(s53_protocol PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(s53_sender
+    sender/main.cpp
+    sender/smtp_sender.cpp
 )
+target_link_libraries(s53_sender PRIVATE s53_protocol)
+
+if(WIN32)
+    target_link_libraries(s53_sender PRIVATE ws2_32)
+endif()
 
 if(MSVC)
     target_compile_options(s53_protocol PRIVATE /W4 /permissive-)
+    target_compile_options(s53_sender PRIVATE /W4 /permissive-)
 else()
-    target_compile_options(s53_protocol PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
-    )
+    target_compile_options(s53_protocol PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
+    target_compile_options(s53_sender PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
 endif()
 
 include(CTest)
-
 if(BUILD_TESTING)
-    add_executable(s53_protocol_tests
-        tests/protocol_tests.cpp
-    )
+    add_executable(s53_protocol_tests tests/protocol_tests.cpp)
     target_link_libraries(s53_protocol_tests PRIVATE s53_protocol)
     add_test(NAME protocol_tests COMMAND s53_protocol_tests)
 endif()
