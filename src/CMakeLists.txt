@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(S53_STATIC_MINGW_RUNTIME "Link MinGW runtime libraries statically" ON)
+
 add_library(s53_protocol
     common/protocol.cpp
 )
@@ -20,6 +22,10 @@ target_link_libraries(s53_sender PRIVATE s53_protocol)
 
 if(WIN32)
     target_link_libraries(s53_sender PRIVATE ws2_32)
+endif()
+
+if(MINGW AND S53_STATIC_MINGW_RUNTIME)
+    target_link_options(s53_sender PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
 
 if(MSVC)
