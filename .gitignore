@@ -42,6 +42,7 @@
 [Bb]uild/
 [Bb]uild-*/
 cmake-build-*/
+build-mingw/
 
 # CMake generated files
 CMakeFiles/
@@ -50,6 +51,9 @@ cmake_install.cmake
 Makefile
 install_manifest.txt
 compile_commands.json
+
+# Local release artifacts
+/dist/
 
 # Temporary files
 *.tmp
