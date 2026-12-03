@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(S53_SmtpTunnel VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(s53_protocol
+    common/protocol.cpp
+)
+
+target_include_directories(s53_protocol
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+if(MSVC)
+    target_compile_options(s53_protocol PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(s53_protocol PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
+    )
+endif()
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_executable(s53_protocol_tests
+        tests/protocol_tests.cpp
+    )
+    target_link_libraries(s53_protocol_tests PRIVATE s53_protocol)
+    add_test(NAME protocol_tests COMMAND s53_protocol_tests)
+endif()

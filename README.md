@@ -1,2 +1,33 @@
-# S53
-Security of Modern Information Technologies: fifth semester, third laboratory work (Version №4; SMTP).
+# S53 — Лабораторная работа №3
+
+Вариант 4: туннелирование UDP посредством SMTP.
+
+Проект реализуется на **Modern C++23**.
+
+## Структура
+
+- `src/common` — общие структуры и функции для Syslog, UDP и Base64.
+- `src/sender` — отправка контрольных и туннельных SMTP-писем (будет добавлено).
+- `src/receiver` — получение писем через REST API smtp4dev и пересылка Syslog по UDP (будет добавлено).
+- `src/detector` — анализ SMTP-трафика и блокировка через Windows Firewall (будет добавлено).
+- `src/tests` — простые тесты общего протокольного кода.
+
+Общий код не зависит от ОС. Захват пакетов и управление брандмауэром будут реализованы отдельно для Windows.
+
+## Сборка
+
+Требуется компилятор с поддержкой C++23 и CMake 3.25 или новее.
+
+```sh
+cmake -S src -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+На Windows можно использовать Visual Studio с поддержкой C++23; на Linux — GCC или Clang с поддержкой `std::expected`.
+
+## Формат туннельного вложения
+
+Вложение содержит восьмибайтовый заголовок UDP и сообщение Syslog RFC 5424. Результат кодируется Base64. Поле UDP Checksum равно нулю, что допустимо для UDP поверх IPv4.
+
+Контрольное вложение содержит только текст Syslog в UTF-8, также закодированный Base64.
