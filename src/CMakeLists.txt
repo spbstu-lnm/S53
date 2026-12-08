@@ -37,7 +37,19 @@ add_executable(s53_syslog_collector
 )
 target_link_libraries(s53_syslog_collector PRIVATE s53_protocol)
 
+add_library(s53_detector_core
+    detector/smtp_detector.cpp
+)
+target_link_libraries(s53_detector_core PUBLIC s53_receiver_support)
+target_include_directories(s53_detector_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 if(WIN32)
+    add_executable(s53_detector
+        detector/main.cpp
+        detector/npcap_capture.cpp
+    )
+    target_link_libraries(s53_detector PRIVATE s53_detector_core)
+
     target_link_libraries(s53_sender PRIVATE ws2_32)
     target_link_libraries(s53_receiver_support PRIVATE ws2_32)
     target_link_libraries(s53_receiver PRIVATE ws2_32)
@@ -45,7 +57,7 @@ if(WIN32)
 endif()
 
 if(MINGW AND S53_STATIC_MINGW_RUNTIME)
-    foreach(target s53_sender s53_receiver s53_syslog_collector)
+    foreach(target s53_sender s53_receiver s53_syslog_collector s53_detector)
         target_link_options(${target} PRIVATE -static -static-libgcc -static-libstdc++)
     endforeach()
 endif()
@@ -62,7 +74,11 @@ set(S53_WARNING_TARGETS
     s53_receiver_support
     s53_receiver
     s53_syslog_collector
+    s53_detector_core
 )
+if(WIN32)
+    list(APPEND S53_WARNING_TARGETS s53_detector)
+endif()
 if(MSVC)
     foreach(target IN LISTS S53_WARNING_TARGETS)
         target_compile_options(${target} PRIVATE /W4 /permissive-)
@@ -82,4 +98,8 @@ if(BUILD_TESTING)
     add_executable(s53_receiver_tests tests/receiver_tests.cpp)
     target_link_libraries(s53_receiver_tests PRIVATE s53_receiver_support)
     add_test(NAME receiver_tests COMMAND s53_receiver_tests)
+
+    add_executable(s53_detector_tests tests/detector_tests.cpp)
+    target_link_libraries(s53_detector_tests PRIVATE s53_detector_core)
+    add_test(NAME detector_tests COMMAND s53_detector_tests)
 endif()
