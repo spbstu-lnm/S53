@@ -15,7 +15,6 @@ for tool in cmake "${CXX}" "${STRIP}" "${OBJDUMP}" sha256sum install; do
     fi
 done
 
-# Check C++23 library support before configuring the whole project.
 probe="$(mktemp --suffix=.cpp)"
 trap 'rm -f "${probe}"' EXIT
 cat > "${probe}" <<'CPP'
@@ -27,8 +26,12 @@ int main() {
 CPP
 "${CXX}" -std=c++23 -fsyntax-only "${probe}"
 
-cmake -S "${ROOT_DIR}/src" -B "${BUILD_DIR}" -DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchains/mingw-w64-x86_64.cmake" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DS53_STATIC_MINGW_RUNTIME=ON
-cmake --build "${BUILD_DIR}" --parallel "${JOBS:-2}"
+cmake -S "${ROOT_DIR}/src" -B "${BUILD_DIR}" \
+    -DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchains/mingw-w64-x86_64.cmake" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTING=OFF \
+    -DS53_STATIC_MINGW_RUNTIME=ON
+cmake --build "${BUILD_DIR}" --target s53_sender --parallel "${JOBS:-2}"
 
 mkdir -p "${DIST_DIR}"
 exe="${DIST_DIR}/s53_sender-windows-x86_64.exe"
