@@ -17,4 +17,14 @@ fi
 
 gh auth status --hostname github.com
 "${ROOT_DIR}/scripts/build-windows.sh"
-gh release create "${TAG}" "${DIST_DIR}/s53_sender-windows-x86_64.exe" "${DIST_DIR}/SHA256SUMS" "${DIST_DIR}/BUILD-INFO.txt" --repo spbstu-lnm/S53 --target main --title "S53 ${TAG}" --generate-notes
+
+gh release create "${TAG}" \
+    "${DIST_DIR}/s53-windows-x86_64.zip" \
+    "${DIST_DIR}/s53_sender-windows-x86_64.exe" \
+    "${DIST_DIR}/s53_detector-windows-x86_64.exe" \
+    "${DIST_DIR}/SHA256SUMS" \
+    "${DIST_DIR}/BUILD-INFO.txt" \
+    --repo spbstu-lnm/S53 \
+    --target main \
+    --title "S53 ${TAG}" \
+    --generate-notes
